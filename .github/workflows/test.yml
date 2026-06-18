@@ -26,6 +26,9 @@ jobs:
   test:
     name: "Lint Test"
     runs-on: ubuntu-latest
+    permissions:
+      checks: write    # the action creates/updates a Check run via the Checks API
+      contents: read
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
