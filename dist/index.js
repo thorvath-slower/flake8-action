@@ -34581,14 +34581,15 @@ async function createCheck(check_name, title, annotations, isTest) {
 
   const octokit = github.getOctokit(String(GITHUB_TOKEN));
 
-  const res = await octokit.checks.listForRef({
+  // @actions/github v5+ exposes REST methods under octokit.rest.*
+  const res = await octokit.rest.checks.listForRef({
     check_name,
     ref: github.context.sha,
     ...github.context.repo,
   });
 
   if (res.data.check_runs.length === 0) {
-    await octokit.checks.create({
+    await octokit.rest.checks.create({
       ...github.context.repo,
       name: check_name,
       head_sha: github.context.sha,
@@ -34598,7 +34599,7 @@ async function createCheck(check_name, title, annotations, isTest) {
     });
   } else {
     const check_run_id = res.data.check_runs[0].id;
-    await octokit.checks.update({
+    await octokit.rest.checks.update({
       ...github.context.repo,
       check_run_id,
       output,
