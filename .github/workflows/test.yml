@@ -7,23 +7,33 @@ on:
       - "v*"
 
 jobs:
-  # unit tests
+  # unit tests + verify the committed dist/ is in sync with the source
   units:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - run: npm ci
       - run: npm test
+      # Guard: the committed bundle MUST match a fresh build. Catches stale dist/
+      # (e.g. from a Renovate dependency bump that didn't rebuild).
+      - run: npm run package
+      - run: git diff --exit-code dist/ || (echo "::error::dist/ is stale — run 'npm run package' and commit" && exit 1)
 
-  # test action works running from the graph
+  # test the action works running from the graph (end-to-end self-test)
   test:
     name: "Lint Test"
     runs-on: ubuntu-latest
+    permissions:
+      checks: write    # the action creates/updates a Check run via the Checks API
+      contents: read
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.8"
+          python-version: "3.12"
       - uses: ./
         with:
           checkName: "Lint Test"
